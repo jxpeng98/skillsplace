@@ -263,6 +263,47 @@ function nextClaudeDistSource(slug, version) {
   };
 }
 
+test("release discovery checks every page for compatible generic plugins before comparing versions", async () => {
+  const { fetchQiongliReleases, selectLatestQiongliReleases } = await import(scriptUrl);
+  const platformRelease = release("v2.6.5", false, ["qiongli"], ["codex", "claude"], []);
+  for (const asset of platformRelease.assets) {
+    asset.name = asset.name.replace(".tar.gz", "-aarch64-apple-darwin.tar.gz");
+  }
+  const pages = [
+    [platformRelease, release("v2.0.0-alpha.8", true, ["qiongli-next"])],
+    [release("v1.16.1", false, ["qiongli"])],
+    [release("v1.17.0", false, ["qiongli"])]
+  ];
+  const endpoint = "https://api.github.com/repos/jxpeng98/qiongli/releases";
+  const requests = [];
+  const releases = await fetchQiongliReleases(async (url) => {
+    requests.push(String(url));
+    const page = requests.length;
+    assert.ok(page <= pages.length, "should stop when the next link is absent");
+    const link = page < pages.length
+      ? `<${endpoint}?per_page=100&page=${page + 1}>; rel="next", <${endpoint}?per_page=100&page=3>; rel="last"`
+      : `<${endpoint}?per_page=100&page=2>; rel="prev"`;
+    return new Response(JSON.stringify(pages[page - 1]), { headers: { link } });
+  });
+
+  assert.deepEqual(requests, [1, 2, 3].map((page) => `${endpoint}?per_page=100&page=${page}`));
+  const selected = selectLatestQiongliReleases(releases);
+  assert.equal(selected.stable.tag_name, "v1.17.0");
+  assert.equal(selected.prerelease.tag_name, "v2.0.0-alpha.8");
+});
+
+test("release discovery rejects a failed later page instead of publishing a partial result", async () => {
+  const { fetchQiongliReleases } = await import(scriptUrl);
+  const first = [release("v1.17.0", false, ["qiongli"]), release("v2.0.0-alpha.8", true, ["qiongli-next"])];
+  const link = '<https://api.github.com/repos/jxpeng98/qiongli/releases?per_page=100&page=2>; rel="next"';
+  await assert.rejects(
+    fetchQiongliReleases(async (url) => new URL(url).searchParams.get("page") === "1"
+      ? new Response(JSON.stringify(first), { headers: { link } })
+      : new Response("Service unavailable", { status: 503 })),
+    /page 2.*HTTP 503/
+  );
+});
+
 test("selectLatestQiongliReleases separates latest stable and prerelease by semver", async () => {
   const { selectLatestQiongliReleases } = await import(scriptUrl);
   const selected = selectLatestQiongliReleases([

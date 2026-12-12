@@ -38,6 +38,7 @@ function pkg(slug, version, extra = {}) {
 test("summarizeMarketplaceSync formats a single package bump as the commit subject", async () => {
   const { summarizeMarketplaceSync } = await import(scriptUrl);
   const summary = summarizeMarketplaceSync({
+    source: "qiongli",
     before: marketplace([pkg("qiongli-next", "1.17.0-beta.2")]),
     after: marketplace([pkg("qiongli-next", "1.18.0-beta.1")]),
     changedFiles: ["marketplace.json", "README.md"]
@@ -47,7 +48,21 @@ test("summarizeMarketplaceSync formats a single package bump as the commit subje
   assert.equal(summary.prTitle, "chore: bump qiongli-next to 1.18.0-beta.1");
   assert.match(summary.prBody, /qiongli-next: `1\.17\.0-beta\.2` -> `1\.18\.0-beta\.1`/);
   assert.match(summary.prBody, /README\.md/);
+  assert.match(summary.prBody, /Qiongli releases/);
+  assert.match(summary.prBody, /\.github\/workflows\/sync-qiongli\.yml/);
+  assert.doesNotMatch(summary.prBody, /jxpeng98\/skills/);
   assert.match(summary.stepSummary, /Version Updates/);
+});
+
+test("skills summaries describe only the Skills workflow and reject unknown sources", async () => {
+  const { summarizeMarketplaceSync } = await import(scriptUrl);
+  const catalogs = { before: marketplace([]), after: marketplace([pkg("dev-tools", "1.0.0")]) };
+  const summary = summarizeMarketplaceSync({ ...catalogs, source: "skills" });
+  assert.match(summary.prBody, /jxpeng98\/skills/);
+  assert.match(summary.prBody, /\.github\/workflows\/sync-skills\.yml/);
+  assert.doesNotMatch(summary.prBody, /qiongli/i);
+  assert.equal(summary.stepSummary, summary.prBody);
+  assert.throws(() => summarizeMarketplaceSync({ ...catalogs, source: "unknown" }), /Unknown marketplace sync source/);
 });
 
 test("summarizeMarketplaceSync keeps multi-package bumps readable", async () => {
