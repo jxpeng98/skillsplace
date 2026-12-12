@@ -1,5 +1,4 @@
 import { readFile, writeFile } from "node:fs/promises";
-import https from "node:https";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -496,10 +495,10 @@ export async function syncQiongliReleases({ root = DEFAULT_ROOT, releases, dryRu
   const allReleases = releases ?? (await fetchQiongliReleases());
   const selected = selectLatestQiongliReleases(allReleases);
   if (!selected.stable) {
-    throw new Error("No stable Qiongli release with a Claude plugin asset was found");
+    throw new Error(`No stable release with generic qiongli Codex and Claude plugins in ${allReleases.length} releases`);
   }
   if (!selected.prerelease) {
-    throw new Error("No Qiongli pre-release with a Claude plugin asset was found");
+    throw new Error(`No pre-release with generic qiongli-next Codex and Claude plugins in ${allReleases.length} releases`);
   }
 
   const generated = buildQiongliEntries(selected.stable, selected.prerelease);
@@ -540,7 +539,7 @@ export async function syncQiongliReleases({ root = DEFAULT_ROOT, releases, dryRu
   };
 }
 
-export async function fetchQiongliReleases() {
+export async function fetchQiongliReleases(fetchPage = fetch) {
   const headers = {
     "User-Agent": "skillsplace-qiongli-release-sync",
     Accept: "application/vnd.github+json"
@@ -549,33 +548,24 @@ export async function fetchQiongliReleases() {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
 
-  return new Promise((resolve, reject) => {
-    const request = https.get(
-      API_RELEASES,
-      {
-        headers
-      },
-      (response) => {
-        let body = "";
-        response.setEncoding("utf8");
-        response.on("data", (chunk) => {
-          body += chunk;
-        });
-        response.on("end", () => {
-          if (response.statusCode < 200 || response.statusCode >= 300) {
-            reject(new Error(`GitHub releases request failed with HTTP ${response.statusCode}: ${body}`));
-            return;
-          }
-          try {
-            resolve(JSON.parse(body));
-          } catch (error) {
-            reject(new Error(`GitHub releases response is not valid JSON: ${error.message}`));
-          }
-        });
-      }
-    );
-    request.on("error", reject);
-  });
+  // Publication order can differ from semver order, so compare both channels across all pages.
+  const releases = [];
+  for (let page = 1; ; page += 1) {
+    const response = await fetchPage(`${API_RELEASES}?per_page=100&page=${page}`, { headers });
+    if (!response.ok) {
+      throw new Error(`GitHub releases page ${page} failed with HTTP ${response.status}: ${await response.text()}`);
+    }
+    const entries = await response.json().catch((error) => {
+      throw new Error(`GitHub releases page ${page} is not valid JSON: ${error.message}`);
+    });
+    if (!Array.isArray(entries)) {
+      throw new Error(`Expected an array of releases on GitHub releases page ${page}`);
+    }
+    releases.push(...entries);
+    if (!response.headers.get("link")?.includes('rel="next"')) {
+      return releases;
+    }
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

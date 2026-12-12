@@ -1,17 +1,25 @@
-name: Sync Marketplace Sources
+name: Sync a Marketplace Source
 
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "23 4 * * *"
+  workflow_call:
+    inputs:
+      source:
+        description: Marketplace source to sync (skills or qiongli)
+        required: true
+        type: string
+    secrets:
+      SKILLS_REPO_TOKEN:
+        required: false
 
-permissions:
-  contents: write
-  pull-requests: write
+concurrency:
+  group: sync-marketplace-${{ inputs.source }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   sync:
-    name: Sync managed marketplace sources and open catalog PR
+    name: Sync ${{ inputs.source }} and open catalog PR
     runs-on: ubuntu-latest
     steps:
       - name: Check out skillsplace
@@ -20,22 +28,26 @@ jobs:
           path: skillsplace
 
       - name: Check out skills source repository
+        if: inputs.source == 'skills'
         uses: actions/checkout@v4
         with:
           repository: jxpeng98/skills
           path: skills
           token: ${{ secrets.SKILLS_REPO_TOKEN || github.token }}
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Sync skills repository entries
+        if: inputs.source == 'skills'
         working-directory: skillsplace
-        run: npm run sync:skills -- --source-root ../skills --target-root .
+        run: npm run sync:skills
 
       - name: Sync Qiongli release entries
+        if: inputs.source == 'qiongli'
         working-directory: skillsplace
         run: npm run sync:qiongli
         env:
@@ -48,6 +60,8 @@ jobs:
       - name: Summarize marketplace changes
         id: sync-summary
         working-directory: skillsplace
+        env:
+          SYNC_SOURCE: ${{ inputs.source }}
         run: node scripts/summarize-marketplace-sync.mjs
 
       - name: Create pull request
@@ -56,7 +70,7 @@ jobs:
         with:
           path: skillsplace
           token: ${{ secrets.SKILLS_REPO_TOKEN || github.token }}
-          branch: chore/sync-marketplace-sources
+          branch: chore/sync-${{ inputs.source }}
           delete-branch: true
           title: ${{ steps.sync-summary.outputs.pr_title }}
           commit-message: ${{ steps.sync-summary.outputs.commit_message }}

@@ -147,9 +147,10 @@ npm run sync:qiongli
 npm run validate
 ```
 
-The sync selects the latest non-prerelease Qiongli release for `qiongli` and the latest prerelease
-for `qiongli-next`, then rewrites the platform catalogs to installable platform sources. Codex uses
-build-generated `codex/v<version>` dist refs containing Codex plugin directories. The
+The sync reads every page of Qiongli releases and selects the highest compatible version for each
+channel. A stable release must include generic Codex and Claude archives for `qiongli`, and a
+prerelease must include both for `qiongli-next`. Platform-specific builds stay pinned separately.
+Codex uses build-generated `codex/v<version>` dist refs containing Codex plugin directories. The
 `qiongli-next` Claude plugin catalog uses a separate `claude/v<version>` dist ref containing the
 Claude plugin layout, while subject packages continue to use reviewed release artifacts. Claude
 Desktop direct plugin ZIPs are exposed from the platform-neutral catalog as `claude-desktop`
@@ -157,11 +158,18 @@ entries. Both source syncs rebuild the full marketplace table in this README fro
 so package additions, removals, versions, platforms, and descriptions stay aligned. Review the
 resulting diff before publishing.
 
-GitHub Actions also runs `.github/workflows/sync-marketplace-sources.yml` on a daily schedule and via
-manual dispatch. It syncs both `jxpeng98/skills` package metadata and Qiongli release metadata, then
-validates the marketplace and opens a pull request instead of pushing directly to `main`. The workflow
-summarizes `marketplace.json` version changes so generated commits use bump-style subjects such as
-`chore: bump qiongli-next to 1.18.0-beta.1` when a package version changes.
+GitHub Actions schedules two independent daily syncs. You can also run either workflow manually
+from the Actions tab.
+
+| Workflow | Scheduled time (UTC) | Source | Pull request branch |
+| --- | --- | --- | --- |
+| [Sync Skills](.github/workflows/sync-skills.yml) | 04:23 | `jxpeng98/skills` | `chore/sync-skills` |
+| [Sync Qiongli](.github/workflows/sync-qiongli.yml) | 04:53 | Qiongli releases | `chore/sync-qiongli` |
+
+Each run uses the [shared workflow](.github/workflows/sync-marketplace-sources.yml) to sync only
+its source and run `npm run validate`. When files change, it opens or updates a pull request with
+a summary of the package changes and requests squash auto-merge. If one source fails, the other
+can still publish its changes.
 
 Use the local checkout while editing:
 
