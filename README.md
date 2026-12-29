@@ -19,15 +19,20 @@ The current marketplace entries are:
 | `qiongli-next-macos-arm64` | `2.0.0-beta.1` | [`qiongli` pre-release](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0-beta.1) | Codex, Claude Code | Qiongli beta for macOS Apple Silicon. Bundled native Lite MCP and research Skills; no Node.js, npm or Python setup. |
 | `qiongli-next-windows-x64` | `2.0.0-beta.1` | [`qiongli` pre-release](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0-beta.1) | Codex, Claude Code | Qiongli beta for Windows x64. Bundled native Lite MCP and research Skills; no Node.js, npm or Python setup. |
 | `qiongli-next-linux-x64` | `2.0.0-beta.1` | [`qiongli` pre-release](https://github.com/jxpeng98/qiongli/releases/tag/v2.0.0-beta.1) | Codex, Claude Code | Qiongli beta for Linux x64 (glibc 2.35+). Bundled native Lite MCP and research Skills; no Node.js, npm or Python setup. |
-| `dev-tools` | `0.9.1` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Developer skills for debugging, change review, cross-builds, repository boundaries, release readiness, and App Store releases. |
-| `faculty-tools` | `0.9.1` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Daily university faculty skills for teaching, feedback, student communication, meetings, and light academic-service writing. |
-| `presentation-tools` | `0.9.1` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Presentation skills for choosing, creating, reviewing, and exporting Slidev, PowerPoint/PPTX, and LaTeX Beamer decks. |
-| `productivity` | `0.9.1` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Productivity skills for planning, critique, decisions, commits, and pull requests. |
-| `writing-tools` | `0.9.1` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Writing skills for clarity, tone, humanization, general writing polish, academic writing coaching, protected-fact preservation, and summarization. |
+| `dev-tools` | `0.10.0` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Prepare Apple app releases and cross-build Rust for Windows on Apple Silicon. |
+| `faculty-tools` | `0.10.0` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Align teaching activities, handouts, rubrics and student feedback with learning outcomes. |
+| `presentation-tools` | `0.10.0` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Presentation skills for choosing, creating, reviewing, and exporting Slidev, PowerPoint/PPTX, and LaTeX Beamer decks. |
+| `productivity` | `0.10.0` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Define acceptance criteria and test proposed changes against project goals and evidence. |
+| `writing-tools` | `0.10.0` | [`jxpeng98/skills`](https://github.com/jxpeng98/skills) | Codex, Claude Code, Antigravity, Hermes | Improve paragraph flow, UI instructions and evidence reporting in Chinese and English. |
 
 This repository does not vendor plugin source code, skills, hooks, MCP servers, or executable package artifacts. It only points supported platforms to reviewed external sources.
 
 ## Install Plugins
+
+For the [five default skills](https://github.com/jxpeng98/skills#skills), choose
+`dev-tools`, `presentation-tools`, `productivity` and `writing-tools`.
+Add `faculty-tools` separately for teaching. In Codex, request
+`$teaching-and-assessment` explicitly.
 
 For Qiongli beta.1, choose **one** platform entry: `qiongli-next-macos-arm64`,
 `qiongli-next-windows-x64`, or `qiongli-next-linux-x64` (glibc 2.35+). Each bundles
@@ -119,8 +124,8 @@ into this catalog-only repository.
 Install a skill by identifier:
 
 ```bash
-hermes skills install jxpeng98/skills/plugins/productivity/skills/commit-message
-hermes skills install jxpeng98/skills/plugins/dev-tools/skills/release-readiness
+hermes skills install jxpeng98/skills/plugins/productivity/skills/empirical-research
+hermes skills install jxpeng98/skills/plugins/dev-tools/skills/app-store-release
 ```
 
 List the supported identifiers from this checkout:

@@ -225,8 +225,8 @@
     {
       "name": "Dev Tools",
       "slug": "dev-tools",
-      "version": "0.9.1",
-      "description": "Developer skills for debugging, change review, cross-builds, repository boundaries, release readiness, and App Store releases.",
+      "version": "0.10.0",
+      "description": "Prepare Apple app releases and cross-build Rust for Windows on Apple Silicon.",
       "manifest": "https://github.com/jxpeng98/skills/tree/main/plugins/dev-tools/.codex-plugin/plugin.json",
       "platforms": {
         "codex": {
@@ -254,8 +254,8 @@
     {
       "name": "Faculty Tools",
       "slug": "faculty-tools",
-      "version": "0.9.1",
-      "description": "Daily university faculty skills for teaching, feedback, student communication, meetings, and light academic-service writing.",
+      "version": "0.10.0",
+      "description": "Align teaching activities, handouts, rubrics and student feedback with learning outcomes.",
       "manifest": "https://github.com/jxpeng98/skills/tree/main/plugins/faculty-tools/.codex-plugin/plugin.json",
       "platforms": {
         "codex": {
@@ -283,7 +283,7 @@
     {
       "name": "Presentation Tools",
       "slug": "presentation-tools",
-      "version": "0.9.1",
+      "version": "0.10.0",
       "description": "Presentation skills for choosing, creating, reviewing, and exporting Slidev, PowerPoint/PPTX, and LaTeX Beamer decks.",
       "manifest": "https://github.com/jxpeng98/skills/tree/main/plugins/presentation-tools/.codex-plugin/plugin.json",
       "platforms": {
@@ -312,8 +312,8 @@
     {
       "name": "Productivity",
       "slug": "productivity",
-      "version": "0.9.1",
-      "description": "Productivity skills for planning, critique, decisions, commits, and pull requests.",
+      "version": "0.10.0",
+      "description": "Define acceptance criteria and test proposed changes against project goals and evidence.",
       "manifest": "https://github.com/jxpeng98/skills/tree/main/plugins/productivity/.codex-plugin/plugin.json",
       "platforms": {
         "codex": {
@@ -341,8 +341,8 @@
     {
       "name": "Writing Tools",
       "slug": "writing-tools",
-      "version": "0.9.1",
-      "description": "Writing skills for clarity, tone, humanization, general writing polish, academic writing coaching, protected-fact preservation, and summarization.",
+      "version": "0.10.0",
+      "description": "Improve paragraph flow, UI instructions and evidence reporting in Chinese and English.",
       "manifest": "https://github.com/jxpeng98/skills/tree/main/plugins/writing-tools/.codex-plugin/plugin.json",
       "platforms": {
         "codex": {

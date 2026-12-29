@@ -69,13 +69,13 @@ Each entry records the source package and the direct install identifier:
 
 ```json
 {
-  "name": "commit-message",
+  "name": "empirical-research",
   "package": "productivity",
   "source": {
     "source": "github",
-    "identifier": "jxpeng98/skills/plugins/productivity/skills/commit-message",
+    "identifier": "jxpeng98/skills/plugins/productivity/skills/empirical-research",
     "repo": "jxpeng98/skills",
-    "path": "plugins/productivity/skills/commit-message",
+    "path": "plugins/productivity/skills/empirical-research",
     "ref": "main"
   }
 }
