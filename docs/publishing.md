@@ -82,23 +82,28 @@ Use Hermes entries only for external directories that contain a `SKILL.md` file:
 
 ```json
 {
-  "name": "commit-message",
+  "name": "empirical-research",
   "package": "productivity",
-  "version": "0.1.0",
-  "description": "Use when the user asks for a Git commit message.",
+  "version": "0.10.0",
+  "description": "Turn project goals into acceptance tests and evaluate a proposal with existing evidence, experiments or paired benchmarks.",
   "source": {
     "source": "github",
-    "identifier": "jxpeng98/skills/plugins/productivity/skills/commit-message",
+    "identifier": "jxpeng98/skills/plugins/productivity/skills/empirical-research",
     "repo": "jxpeng98/skills",
-    "path": "plugins/productivity/skills/commit-message",
+    "path": "plugins/productivity/skills/empirical-research",
     "ref": "main"
   },
   "install": {
-    "command": "hermes skills install jxpeng98/skills/plugins/productivity/skills/commit-message",
+    "command": "hermes skills install jxpeng98/skills/plugins/productivity/skills/empirical-research",
     "source": "github",
     "trust": "community"
   },
-  "tags": ["productivity"]
+  "tags": [
+    "productivity",
+    "decision-making",
+    "experiments",
+    "benchmarks"
+  ]
 }
 ```
 
